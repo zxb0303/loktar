@@ -225,6 +225,35 @@ public class DayTask {
     }
 
     /**
+     * @description: 每月21号，以及21号之后的第一个工作日，10点提醒
+     * @author: zxb
+     * @createTime: 2026-11-27
+     */
+    @Scheduled(cron = "0 0 10 * * ?")
+    public void huanjieLoanInterestRemind() {
+        LocalDate today = LocalDate.now();
+        LocalDate day21 = today.withDayOfMonth(21);
+
+        // 21号之后的第一个工作日
+        LocalDate firstWorkdayAfter21 = day21.plusDays(1);
+        while (!isWorkday(firstWorkdayAfter21)) {
+            firstWorkdayAfter21 = firstWorkdayAfter21.plusDays(1);
+        }
+
+        if (today.equals(day21) || today.equals(firstWorkdayAfter21)) {
+            String content = LokTarConstant.NOTICE_TITLE_WORK + System.lineSeparator()
+                    + System.lineSeparator()
+                    + "欢婕贷款利息" + System.lineSeparator()
+                    + DateTimeUtil.getDatetimeStr(LocalDateTime.now(), DateTimeUtil.FORMATTER_DATEMINUTE);
+            qywxApi.sendTextMsg(new AgentMsgText(
+                    lokTarConfig.getQywx().getNoticeCxy(),
+                    lokTarConfig.getQywx().getAgent002Id(),
+                    content
+            ));
+        }
+    }
+
+    /**
      * 判断工作日
      * 这里只做周末判断，你可以补充节假日等
      */
