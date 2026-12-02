@@ -254,6 +254,35 @@ public class DayTask {
     }
 
     /**
+     * @description: 每月6号，以及6号之后的第一个工作日，10点提醒
+     * @author: zxb
+     * @createTime: 2026-12-02
+     */
+    @Scheduled(cron = "0 0 10 * * ?")
+    public void ttWithdrawRemind() {
+        LocalDate today = LocalDate.now();
+        LocalDate day6 = today.withDayOfMonth(6);
+
+        // 6号之后的第一个工作日
+        LocalDate firstWorkdayAfter6 = day6.plusDays(1);
+        while (!isWorkday(firstWorkdayAfter6)) {
+            firstWorkdayAfter6 = firstWorkdayAfter6.plusDays(1);
+        }
+
+        if (today.equals(day6) || today.equals(firstWorkdayAfter6)) {
+            String content = LokTarConstant.NOTICE_TITLE_WORK + System.lineSeparator()
+                    + System.lineSeparator()
+                    + "TT后台提现" + System.lineSeparator()
+                    + DateTimeUtil.getDatetimeStr(LocalDateTime.now(), DateTimeUtil.FORMATTER_DATEMINUTE);
+            qywxApi.sendTextMsg(new AgentMsgText(
+                    lokTarConfig.getQywx().getNoticeCxy(),
+                    lokTarConfig.getQywx().getAgent002Id(),
+                    content
+            ));
+        }
+    }
+
+    /**
      * 判断工作日
      * 这里只做周末判断，你可以补充节假日等
      */
